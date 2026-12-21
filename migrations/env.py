@@ -3,9 +3,9 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from app.core.config import get_settings
-from app.core.database import Base
-from app.models import Feedback, Topic  # noqa: F401
+from app.core.config import settings
+from app.db.base import Base
+from app.models.feedback import Feedback  # noqa: F401
 
 
 config = context.config
@@ -13,7 +13,10 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+config.set_main_option(
+    "sqlalchemy.url",
+    settings.DATABASE_URL.replace("%", "%%"),
+)
 
 
 def run_migrations_offline() -> None:

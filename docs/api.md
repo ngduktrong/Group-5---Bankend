@@ -10,3 +10,44 @@ Interactive documentation is available at `/docs` when the application is runnin
 - `GET /api/v1/topics`
 - `POST /api/v1/topics`
 
+## Submit feedback
+
+`POST /api/v1/feedbacks` accepts this contract:
+
+- `content` (string, required): 1–10,000 characters; whitespace is trimmed and
+  blank content is rejected with HTTP 422.
+- `topic` (string or `null`, optional): maximum 255 characters. Omit it or send
+  `null` when the user does not select a topic. Blank topic becomes `null`.
+- `topic_source` (`manual` or `null`, optional): omit it for normal form input;
+  when a topic is supplied the server defaults it to `manual`. With no topic it
+  is stored as `null`.
+
+Unknown request fields are rejected by Pydantic's normal validation behavior
+only if the schema is configured to forbid extras; currently extra fields are
+ignored. Clients should send only the fields above.
+
+```json
+{
+  "topic": "UI",
+  "content": "Improve the dashboard",
+  "topic_source": "manual"
+}
+```
+
+Successful requests respond with HTTP 201 and the persisted feedback, including
+`id`, normalized `content`, `topic`, `topic_source`, `created_at`, and
+`updated_at`. Invalid input responds with HTTP 422 and FastAPI's standard
+`detail` array, including the field location and validation message.
+`GET /api/v1/feedbacks` returns persisted feedbacks ordered newest first.
+
+## Frontend integration checklist
+
+1. Submit only `content` and, when selected, `topic`. The browser should omit
+   `topic_source`; the API sets it to `manual` for a supplied topic.
+2. Treat HTTP 201 as success and clear the form only after receiving it.
+3. For HTTP 422, read `detail`; each item provides `loc` and `msg` for field
+   feedback. Keep the entered text so the user can correct or retry it.
+4. For network or server errors, show a retry message and keep the form values.
+5. Do not attach name, email, account ID, or other identity fields to this
+   request. The current feedback table stores no sender identity.
+
