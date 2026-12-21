@@ -1,14 +1,5 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from app.db.base import Base
+from app.db.session import SessionLocal, engine
 
-from app.core.config import get_settings
-
-
-class Base(DeclarativeBase):
-    pass
-
-
-settings = get_settings()
-engine = create_engine(settings.database_url, pool_pre_ping=True)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+__all__ = ["Base", "SessionLocal", "engine"]
 
