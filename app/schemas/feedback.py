@@ -14,3 +14,9 @@ class FeedbackRead(FeedbackCreate):
     id: int
     created_at: datetime | None = None
 
+
+class FeedbackTopicFilterRead(BaseModel):
+    topic: str
+    count: int
+    feedbacks: list[FeedbackRead]
+
