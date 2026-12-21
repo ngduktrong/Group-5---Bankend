@@ -22,9 +22,8 @@ Interactive documentation is available at `/docs` when the application is runnin
   when a topic is supplied the server defaults it to `manual`. With no topic it
   is stored as `null`.
 
-Unknown request fields are rejected by Pydantic's normal validation behavior
-only if the schema is configured to forbid extras; currently extra fields are
-ignored. Clients should send only the fields above.
+Unknown request fields are rejected with HTTP 422. Clients should send only
+the fields above.
 
 ```json
 {
@@ -39,6 +38,17 @@ Successful requests respond with HTTP 201 and the persisted feedback, including
 `updated_at`. Invalid input responds with HTTP 422 and FastAPI's standard
 `detail` array, including the field location and validation message.
 `GET /api/v1/feedbacks` returns persisted feedbacks ordered newest first.
+
+## Topics
+
+- `GET /api/v1/topics` returns persisted topics alphabetically by name.
+- `POST /api/v1/topics` accepts `{"name": "UI"}` and returns HTTP 201 with
+  the created topic. Names are trimmed, must contain 1–255 characters, and
+  must be unique. Blank or oversized names return HTTP 422; duplicate names
+  return HTTP 409.
+
+The compatibility endpoint `POST /api/feedbacks` accepts the same feedback
+payload and returns the same persisted feedback resource.
 
 ## Frontend integration checklist
 

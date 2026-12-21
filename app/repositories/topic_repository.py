@@ -8,5 +8,12 @@ class TopicRepository:
         self.session = session
 
     def list(self) -> list[Topic]:
-        return self.session.query(Topic).all()
+        return self.session.query(Topic).order_by(Topic.name.asc(), Topic.id.asc()).all()
+
+    def create(self, *, name: str) -> Topic:
+        topic = Topic(name=name)
+        self.session.add(topic)
+        self.session.commit()
+        self.session.refresh(topic)
+        return topic
 

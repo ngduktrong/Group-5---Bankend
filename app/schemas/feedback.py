@@ -12,6 +12,8 @@ class FeedbackCreate(BaseModel):
         description="Source of the topic. Omit when topic is not supplied; defaults to manual when topic is supplied.",
     )
 
+    model_config = ConfigDict(extra="forbid")
+
     @field_validator("content")
     @classmethod
     def content_must_not_be_blank(cls, value: str) -> str:
