@@ -5,7 +5,8 @@ FastAPI backend for feedback and topic management.
 ## Requirements
 
 - Python 3.11+
-- PostgreSQL
+- SQLite (mặc định, không cần cài database server)
+- PostgreSQL (tùy chọn khi nhóm đã có database server dùng chung)
 - Git
 
 ## 1. Clone and switch to the target branch
@@ -54,16 +55,19 @@ Create the local `.env` file:
 Copy-Item .env.example .env
 ```
 
-Update `.env` with the local PostgreSQL password and database name:
+Mặc định dùng SQLite. Không cần cài PostgreSQL trên máy thành viên. File
+`feedback.db` sẽ được tạo tự động trong thư mục backend khi chạy migration.
+Giữ cấu hình sau trong `.env`:
 
 ```env
-DATABASE_URL=postgresql+psycopg://postgres:<POSTGRES_PASSWORD>@localhost:5432/feedback
+DATABASE_URL=sqlite:///./feedback.db
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 LLM_API_KEY=
 LLM_MODEL=
 ```
 
-Replace `<POSTGRES_PASSWORD>` with the local PostgreSQL password. Do not commit `.env` or real credentials.
+Nếu nhóm đã có PostgreSQL server dùng chung, có thể thay `DATABASE_URL` bằng
+URL kết nối do người quản trị cung cấp. Không commit `.env` hoặc thông tin đăng nhập.
 
 `VITE_API_URL` is a frontend environment variable, not a backend variable. In the React repository, set:
 
@@ -73,15 +77,12 @@ VITE_API_URL=http://127.0.0.1:8000
 
 If the URL contains a password with reserved characters, percent-encode them (`@` -> `%40`, `#` -> `%23`, `/` -> `%2F`, `:` -> `%3A`, `%` -> `%25`).
 
-## 4. Create the PostgreSQL database
+## 4. Database (SQLite mặc định)
 
-Start PostgreSQL, then create the `feedback` database:
+SQLite không cần bước tạo database; file sẽ được tạo khi chạy migration.
+Kiểm tra driver hiện tại:
 
-```sql
-CREATE DATABASE feedback;
-```
-
-Using `psql`:
+Với PostgreSQL, dùng `psql` để tạo database:
 
 ```powershell
 psql -U postgres -c "CREATE DATABASE feedback;"
@@ -95,13 +96,20 @@ Verify the effective database driver:
 python -c "from app.core.config import settings; from sqlalchemy.engine import make_url; print(make_url(settings.DATABASE_URL).drivername)"
 ```
 
-Expected output:
+Với cấu hình mặc định, kết quả là:
 
 ```text
-postgresql+psycopg
+sqlite
 ```
 
-If an existing process environment overrides `.env`, clear the session variable:
+Nếu muốn dùng PostgreSQL, tạo database `feedback` trên server trước và đặt URL
+được cấp vào `.env`. Có thể tạo database bằng `psql`:
+
+```powershell
+psql -U postgres -c "CREATE DATABASE feedback;"
+```
+
+Nếu biến môi trường của phiên PowerShell đang ghi đè `.env`, xóa biến đó:
 
 PowerShell:
 
@@ -121,6 +129,9 @@ set DATABASE_URL=
 python -m alembic upgrade head
 python -m alembic current
 ```
+
+Với SQLite, migration tạo file `feedback.db` tự động. Với PostgreSQL, server
+phải chạy và database phải được tạo trước.
 
 Expected `alembic current` output includes the current head, for example:
 
@@ -145,6 +156,10 @@ python -m uvicorn app.main:app --reload
 curl.exe http://127.0.0.1:8000/health
 python -m pytest -q
 ```
+
+Run these commands from the backend repository root after activating `.venv`.
+The backend `.env` configures the database and CORS; put `VITE_API_URL` in the
+frontend repository's `.env`, not here.
 
 From Swagger, create feedback with only request fields:
 
