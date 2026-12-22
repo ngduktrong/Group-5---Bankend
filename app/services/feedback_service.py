@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.models.feedback import Feedback
+from app.repositories.feedback_repository import FeedbackRepository
 from app.schemas.feedback import FeedbackCreate
 
 
@@ -29,8 +30,8 @@ def create_feedback(
 
 
 def list_feedbacks(db: Session) -> list[Feedback]:
-    return (
-        db.query(Feedback)
-        .order_by(Feedback.created_at.desc(), Feedback.id.desc())
-        .all()
-    )
+    return FeedbackRepository(db).list()
+
+
+def list_feedbacks_by_topic(db: Session, topic: str) -> list[Feedback]:
+    return FeedbackRepository(db).list(topic=topic)

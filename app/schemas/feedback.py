@@ -44,3 +44,8 @@ class FeedbackRead(FeedbackResponse):
     topic_source: Literal["manual"] | None = None
     updated_at: datetime | None = None
 
+
+class FeedbackFilterResult(BaseModel):
+    items: list[FeedbackRead]
+    count: int
+

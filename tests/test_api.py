@@ -1,9 +1,40 @@
+from collections.abc import Iterator
+
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
 
+from app.db.base import Base
+from app.db.session import get_db
 from app.main import app
 
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def isolate_database() -> Iterator[None]:
+    existing_overrides = app.dependency_overrides.copy()
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(bind=engine)
+    test_session = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+    def override_get_db():
+        with test_session() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_get_db
+    yield
+    app.dependency_overrides.clear()
+    app.dependency_overrides.update(existing_overrides)
+    Base.metadata.drop_all(bind=engine)
+    engine.dispose()
 
 
 def test_health() -> None:
@@ -61,6 +92,45 @@ def test_list_feedbacks_includes_created_feedback() -> None:
     response = client.get("/api/v1/feedbacks")
     assert response.status_code == 200
     assert any(item["id"] == created.json()["id"] and item["content"] == content for item in response.json())
+
+
+def test_filter_feedbacks_by_topic_returns_matching_feedbacks_and_count() -> None:
+    matching_feedback = client.post(
+        "/api/v1/feedbacks",
+        json={"topic": "UI", "content": "Improve the dashboard"},
+    )
+    client.post(
+        "/api/v1/feedbacks",
+        json={"topic": "Workload", "content": "Balance intern workload"},
+    )
+    another_matching_feedback = client.post(
+        "/api/v1/feedbacks",
+        json={"topic": "UI", "content": "Make navigation clearer"},
+    )
+
+    response = client.get("/api/v1/feedbacks/by-topic", params={"topic": "UI"})
+
+    assert response.status_code == 200
+    assert response.json()["count"] == 2
+    assert {
+        feedback["id"] for feedback in response.json()["items"]
+    } == {
+        matching_feedback.json()["id"],
+        another_matching_feedback.json()["id"],
+    }
+
+
+def test_filter_feedbacks_by_topic_returns_empty_result_when_no_feedback_matches() -> None:
+    response = client.get("/api/v1/feedbacks/by-topic", params={"topic": "No feedback"})
+
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "count": 0}
+
+
+def test_filter_feedbacks_by_topic_rejects_blank_topic() -> None:
+    response = client.get("/api/v1/feedbacks/by-topic", params={"topic": "   "})
+
+    assert response.status_code == 422
 
 
 def test_create_feedback_rejects_blank_content() -> None:

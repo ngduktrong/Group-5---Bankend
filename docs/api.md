@@ -6,6 +6,7 @@ Interactive documentation is available at `/docs` when the application is runnin
 
 - `GET /health`
 - `GET /api/v1/feedbacks`
+- `GET /api/v1/feedbacks/by-topic?topic=UI`
 - `POST /api/v1/feedbacks`
 - `GET /api/v1/topics`
 - `POST /api/v1/topics`
@@ -38,6 +39,21 @@ Successful requests respond with HTTP 201 and the persisted feedback, including
 `updated_at`. Invalid input responds with HTTP 422 and FastAPI's standard
 `detail` array, including the field location and validation message.
 `GET /api/v1/feedbacks` returns persisted feedbacks ordered newest first.
+
+`GET /api/v1/feedbacks/by-topic` requires a `topic` query parameter containing
+1–255 non-whitespace characters. It returns only feedbacks whose topic exactly
+matches the supplied value, together with the result count:
+
+```json
+{
+  "items": [],
+  "count": 0
+}
+```
+
+An unknown topic returns HTTP 200 with an empty `items` list and `count` of
+`0`. The existing unfiltered feedback endpoint keeps its original response
+shape.
 
 ## Topics
 
