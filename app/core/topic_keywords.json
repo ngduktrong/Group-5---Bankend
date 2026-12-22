@@ -5,19 +5,20 @@
     "báo cáo", "khối lượng", "quá tải", "rõ ràng", "yêu cầu"
   ],
   "Mentor": [
-    "mentor", "người hướng dẫn", "anh chị", "leader", "hướng dẫn",
-    "hỗ trợ", "giải đáp", "phản hồi", "feedback", "kèm cặp",
-    "hỏi bài", "nhiệt tình", "tận tâm", "trao đổi", "giao tiếp"
-  ],
-  "Cơ sở vật chất": [
-    "máy tính", "laptop", "màn hình", "bàn ghế", "wifi",
-    "mạng", "internet", "điều hoà", "văn phòng", "chỗ ngồi",
-    "tài khoản", "phần mềm", "công cụ", "tool", "phòng họp"
+  "Đào tạo & Chuyên môn": [
+    "đào tạo", "tài liệu", "giáo trình", "kiến thức", "bài giảng",
+    "bài tập", "thực hành", "workshop", "training", "onboarding",
+    "lộ trình", "kỹ năng", "chuyên môn", "review code", "đánh giá"
   ],
   "Lịch học": [
     "trợ cấp", "thưởng", "chấm công",
     "nghỉ phép", "giờ làm", "lịch làm việc", "nhân sự", "hr",
     "dấu mộc", "xác nhận thực tập", "gửi xe", "ăn trưa", "chứng nhận"
+  ],
+  "Cơ sở vật chất": [
+    "máy tính", "laptop", "màn hình", "bàn ghế", "wifi",
+    "mạng", "internet", "điều hoà", "văn phòng", "chỗ ngồi",
+    "tài khoản", "phần mềm", "công cụ", "tool", "phòng họp"
   ],
   "Văn hoá & Môi trường": [
     "môi trường", "văn hoá", "đồng nghiệp", "team", "hoà đồng",
