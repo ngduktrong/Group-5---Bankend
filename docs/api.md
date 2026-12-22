@@ -63,8 +63,8 @@ shape.
   must be unique. Blank or oversized names return HTTP 422; duplicate names
   return HTTP 409.
 
-The compatibility endpoint `POST /api/feedbacks` accepts the same feedback
-payload and returns the same persisted feedback resource.
+The compatibility endpoints `GET /api/feedbacks` and `POST /api/feedbacks`
+expose the same newest-first feedback list and creation payload as `/api/v1/feedbacks`.
 
 ## Frontend integration checklist
 

@@ -18,7 +18,11 @@ def create_feedback(feedback: FeedbackCreate, session: Session = Depends(get_db)
     return save_feedback(session, feedback)
 
 
-@router.get("", response_model=list[FeedbackRead])
+@router.get(
+    "",
+    response_model=list[FeedbackRead],
+    summary="List feedbacks (newest first)",
+)
 def list_feedbacks(session: Session = Depends(get_db)) -> list[FeedbackRead]:
     return fetch_feedbacks(session)
 
