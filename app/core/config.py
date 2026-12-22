@@ -5,7 +5,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    DATABASE_URL: str
+    # SQLite keeps local development usable without a separately installed DB server.
+    DATABASE_URL: str = "sqlite:///./feedback.db"
     cors_origins: str = "http://localhost:3000"
     llm_api_key: str = ""
     llm_model: str = ""

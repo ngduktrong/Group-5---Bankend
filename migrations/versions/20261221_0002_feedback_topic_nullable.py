@@ -16,23 +16,25 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.alter_column("feedbacks", "topic", existing_type=sa.String(length=255), nullable=True)
-    op.add_column("feedbacks", sa.Column("topic_source", sa.String(length=20), nullable=True))
-    op.add_column(
-        "feedbacks",
-        sa.Column(
-            "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.func.now(),
-            nullable=False,
-        ),
-    )
+    with op.batch_alter_table("feedbacks") as batch_op:
+        batch_op.alter_column("topic", existing_type=sa.String(length=255), nullable=True)
+        batch_op.add_column(sa.Column("topic_source", sa.String(length=20), nullable=True))
+        batch_op.add_column(
+            sa.Column(
+                "updated_at",
+                sa.DateTime(timezone=True),
+                server_default=sa.func.now(),
+                nullable=False,
+            )
+        )
     op.create_index("ix_feedbacks_topic", "feedbacks", ["topic"])
 
 
 def downgrade() -> None:
     op.drop_index("ix_feedbacks_topic", table_name="feedbacks")
-    op.drop_column("feedbacks", "updated_at")
-    op.drop_column("feedbacks", "topic_source")
+    with op.batch_alter_table("feedbacks") as batch_op:
+        batch_op.drop_column("updated_at")
+        batch_op.drop_column("topic_source")
     op.execute("UPDATE feedbacks SET topic = 'other' WHERE topic IS NULL")
-    op.alter_column("feedbacks", "topic", existing_type=sa.String(length=255), nullable=False)
+    with op.batch_alter_table("feedbacks") as batch_op:
+        batch_op.alter_column("topic", existing_type=sa.String(length=255), nullable=False)
