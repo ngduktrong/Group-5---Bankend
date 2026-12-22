@@ -2,8 +2,11 @@ import json
 from pathlib import Path
 
 
-KEYWORDS_FILE = Path(__file__).with_name("topic_keywords.json")
-
+KEYWORDS_FILE = (
+    Path(__file__).resolve().parent.parent
+    / "core"
+    / "topic_keywords.json"
+)
 
 def classify(text: str) -> str:
     """Classify feedback text based on the topic keyword file."""
