@@ -5,11 +5,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class FeedbackCreate(BaseModel):
-    content: str = Field(min_length=10, max_length=1000, description="Feedback text; whitespace-only values are rejected.")
-    topic: str | None = Field(default=None, max_length=255, description="Optional topic. Send null or omit to skip topic selection.")
-    topic_source: Literal["manual"] | None = Field(
-        default=None,
-        description="Source of the topic. Omit when topic is not supplied; defaults to manual when topic is supplied.",
+    content: str = Field(
+        min_length=10,
+        max_length=1000,
+        description="Feedback text; whitespace-only values are not accepted.",
     )
 
     model_config = ConfigDict(extra="forbid")
@@ -22,14 +21,6 @@ class FeedbackCreate(BaseModel):
             raise ValueError("content must contain at least one non-whitespace character")
         return value
 
-    @field_validator("topic")
-    @classmethod
-    def normalize_topic(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        value = value.strip()
-        return value or None
-
 
 class FeedbackResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -41,7 +32,7 @@ class FeedbackResponse(BaseModel):
 
 
 class FeedbackRead(FeedbackResponse):
-    topic_source: Literal["manual"] | None = None
+    topic_source: Literal["manual", "classified"] | None = None
     updated_at: datetime | None = None
 
 
