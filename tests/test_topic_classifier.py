@@ -1,4 +1,7 @@
-from app.services.topic_classifier import classify
+import json
+
+from app.db.seed import SAMPLE_TOPICS
+from app.services.topic_classifier import DEFAULT_TOPIC, KEYWORDS_FILE, classify
 
 
 def test_classify_project_topic() -> None:
@@ -28,4 +31,15 @@ def test_classify_facility_topic() -> None:
 def test_classify_returns_other_when_no_topic_matches() -> None:
     text = "Hôm nay thời tiết rất đẹp"
 
-    assert classify(text) == "khác"
+    assert classify(text) == "Khác"
+
+
+def test_classify_recognizes_topic_names() -> None:
+    assert classify("Mentor rất nhiệt tình với cả nhóm") == "Mentor"
+    assert classify("Mong nhóm được báo lịch học sớm hơn") == "Lịch học"
+
+
+def test_keyword_topics_match_seed_topics() -> None:
+    keyword_topics = json.loads(KEYWORDS_FILE.read_text(encoding="utf-8"))
+
+    assert {*keyword_topics, DEFAULT_TOPIC} == set(SAMPLE_TOPICS)
