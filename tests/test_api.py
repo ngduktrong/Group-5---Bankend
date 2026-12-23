@@ -79,7 +79,7 @@ def test_create_feedback_without_matching_keyword_uses_other_topic() -> None:
     )
     assert response.status_code == 201
     assert response.json()["content"] == "Feedback without topic"
-    assert response.json()["topic"] == "khác"
+    assert response.json()["topic"] == "Khác"
     assert response.json()["topic_source"] == "classified"
 
 
@@ -190,7 +190,7 @@ def test_submit_feedback_using_documented_router_path() -> None:
     )
     assert response.status_code == 201
     assert response.json()["content"] == "Feedback without topic"
-    assert response.json()["topic"] == "khác"
+    assert response.json()["topic"] == "Khác"
 
 
 def test_root_endpoint() -> None:
