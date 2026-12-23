@@ -20,3 +20,7 @@ def create_topic(db: Session, data: TopicCreate) -> Topic:
         db.rollback()
         raise ValueError("A topic with this name already exists") from exc
 
+
+def delete_topic(db: Session, topic_id: int) -> bool:
+    return TopicRepository(db).delete(topic_id=topic_id)
+
