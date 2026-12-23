@@ -7,7 +7,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     # SQLite keeps local development usable without a separately installed DB server.
     DATABASE_URL: str = "sqlite:///./feedback.db"
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = (
+        "http://localhost:3000,"
+        "http://localhost:5173,"
+        "http://127.0.0.1:5173,"
+        "http://localhost:5174,"
+        "http://127.0.0.1:5174,"
+        "https://feedback-frontend.vercel.app"
+    )
     llm_api_key: str = ""
     llm_model: str = ""
 

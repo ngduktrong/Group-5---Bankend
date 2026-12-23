@@ -173,4 +173,14 @@ Do not send `id`, `created_at`, or `updated_at` in the request body; those field
 
 ## CORS
 
-The backend allows React development origins on ports 5173 and origins configured by `CORS_ORIGINS`. Deployment requires the real frontend domain to be added.
+The backend allows the local React development origins and
+`https://feedback-frontend.vercel.app` by default. Set `CORS_ORIGINS` in the
+backend deployment environment to a comma-separated list of the exact frontend
+origins, for example:
+
+```env
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,https://feedback-frontend.vercel.app
+```
+
+Use the frontend URL as an origin (scheme and host, with a port only when
+needed). Do not put the backend Render URL in `allow_origins`.
