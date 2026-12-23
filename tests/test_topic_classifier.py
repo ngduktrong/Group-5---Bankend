@@ -39,6 +39,11 @@ def test_classify_recognizes_topic_names() -> None:
     assert classify("Mong nhóm được báo lịch học sớm hơn") == "Lịch học"
 
 
+def test_classify_topic_name_returns_that_topic() -> None:
+    for topic in SAMPLE_TOPICS:
+        assert classify(topic) == topic
+
+
 def test_keyword_topics_match_seed_topics() -> None:
     keyword_topics = json.loads(KEYWORDS_FILE.read_text(encoding="utf-8"))
 
