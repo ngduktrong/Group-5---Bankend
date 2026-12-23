@@ -64,11 +64,11 @@ def test_delete_topic_returns_404_for_missing_id() -> None:
 def test_create_feedback() -> None:
     response = client.post(
         "/api/v1/feedbacks",
-        json={"topic": "UI", "content": "Improve the dashboard"},
+        json={"content": "Wifi tại văn phòng thường chập chờn."},
     )
     assert response.status_code == 201
-    assert response.json()["topic"] == "UI"
-    assert response.json()["topic_source"] == "manual"
+    assert response.json()["topic"] == "Cơ sở vật chất"
+    assert response.json()["topic_source"] == "classified"
     assert response.json()["id"] > 0
 
 
@@ -79,24 +79,23 @@ def test_create_feedback_without_topic() -> None:
     )
     assert response.status_code == 201
     assert response.json()["content"] == "Feedback without topic"
-    assert response.json()["topic"] is None
-    assert response.json()["topic_source"] is None
+    assert response.json()["topic"] == "khác"
+    assert response.json()["topic_source"] == "classified"
 
 
-def test_create_feedback_with_blank_topic_normalizes_to_null() -> None:
+def test_create_feedback_rejects_client_supplied_topic() -> None:
     response = client.post(
         "/api/v1/feedbacks",
-        json={"content": "Feedback text", "topic": "   "},
+        json={"content": "Feedback text with enough characters", "topic": "Mentor"},
     )
-    assert response.status_code == 201
-    assert response.json()["topic"] is None
-    assert response.json()["topic_source"] is None
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][-1] == "topic"
 
 
-def test_create_feedback_rejects_unsupported_topic_source() -> None:
+def test_create_feedback_rejects_client_supplied_topic_source() -> None:
     response = client.post(
         "/api/v1/feedbacks",
-        json={"content": "Feedback text", "topic": "UI", "topic_source": "automatic"},
+        json={"content": "Feedback text with enough characters", "topic_source": "automatic"},
     )
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][-1] == "topic_source"
@@ -115,18 +114,24 @@ def test_list_feedbacks_includes_created_feedback() -> None:
 def test_filter_feedbacks_by_topic_returns_matching_feedbacks_and_count() -> None:
     matching_feedback = client.post(
         "/api/v1/feedbacks",
-        json={"topic": "UI", "content": "Improve the dashboard"},
+        json={"content": "Wifi tại văn phòng thường xuyên bị chập chờn."},
     )
-    client.post(
+    other_feedback = client.post(
         "/api/v1/feedbacks",
-        json={"topic": "Workload", "content": "Balance intern workload"},
+        json={"content": "Mentor hướng dẫn kỹ năng lập trình rất dễ hiểu."},
     )
     another_matching_feedback = client.post(
         "/api/v1/feedbacks",
-        json={"topic": "UI", "content": "Make navigation clearer"},
+        json={"content": "Màn hình máy tính ở văn phòng thường xuyên bị lỗi."},
     )
+    assert matching_feedback.status_code == 201
+    assert other_feedback.status_code == 201
+    assert another_matching_feedback.status_code == 201
 
-    response = client.get("/api/v1/feedbacks/by-topic", params={"topic": "UI"})
+    response = client.get(
+        "/api/v1/feedbacks/by-topic",
+        params={"topic": "Cơ sở vật chất"},
+    )
 
     assert response.status_code == 200
     assert response.json()["count"] == 2
@@ -181,10 +186,11 @@ def test_create_feedback_accepts_content_up_to_1000_characters() -> None:
 def test_submit_feedback_using_documented_router_path() -> None:
     response = client.post(
         "/api/feedbacks",
-        json={"content": "Feedback submitted through router"},
+        json={"content": "Feedback without topic"},
     )
     assert response.status_code == 201
-    assert response.json()["content"] == "Feedback submitted through router"
+    assert response.json()["content"] == "Feedback without topic"
+    assert response.json()["topic"] == "khác"
 
 
 def test_root_endpoint() -> None:
