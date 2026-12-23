@@ -72,7 +72,7 @@ def test_create_feedback() -> None:
     assert response.json()["id"] > 0
 
 
-def test_create_feedback_without_topic() -> None:
+def test_create_feedback_without_matching_keyword_uses_other_topic() -> None:
     response = client.post(
         "/api/v1/feedbacks",
         json={"content": "  Feedback without topic  "},
