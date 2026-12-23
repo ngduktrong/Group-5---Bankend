@@ -43,6 +43,24 @@ def test_health() -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_delete_topic_returns_no_content_and_removes_topic() -> None:
+    created = client.post("/api/v1/topics", json={"name": "Mentor"})
+    assert created.status_code == 201
+
+    response = client.delete(f"/api/v1/topics/{created.json()['id']}")
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert all(topic["name"] != "Mentor" for topic in client.get("/api/v1/topics").json())
+
+
+def test_delete_topic_returns_404_for_missing_id() -> None:
+    response = client.delete("/api/v1/topics/999")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Topic not found"}
+
+
 def test_create_feedback() -> None:
     response = client.post(
         "/api/v1/feedbacks",

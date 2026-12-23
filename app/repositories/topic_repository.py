@@ -17,3 +17,12 @@ class TopicRepository:
         self.session.refresh(topic)
         return topic
 
+    def delete(self, *, topic_id: int) -> bool:
+        topic = self.session.get(Topic, topic_id)
+        if topic is None:
+            return False
+
+        self.session.delete(topic)
+        self.session.commit()
+        return True
+
