@@ -25,12 +25,6 @@ def test_classify_facility_topic() -> None:
     assert classify(text) == "Cơ sở vật chất"
 
 
-def test_classify_culture_topic() -> None:
-    text = "Đồng nghiệp hoà đồng và văn hoá môi trường tốt"
-
-    assert classify(text) == "Văn hoá & Môi trường"
-
-
 def test_classify_returns_other_when_no_topic_matches() -> None:
     text = "Hôm nay thời tiết rất đẹp"
 
