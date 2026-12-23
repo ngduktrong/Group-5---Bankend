@@ -123,6 +123,69 @@ def test_list_feedbacks_returns_seeded_data_newest_first(isolated_client) -> Non
     assert timestamps == sorted(timestamps, reverse=True)
 
 
+def test_list_feedbacks_by_topic_returns_matching_content_topic_and_timestamps(isolated_client) -> None:
+    client, SessionLocal = isolated_client
+    with SessionLocal() as db:
+        matching = Feedback(
+            content="Mong có thêm buổi trao đổi định kỳ với mentor.",
+            topic="Mentor",
+            topic_source="manual",
+            created_at=datetime(2026, 12, 22, 9, 30, tzinfo=timezone.utc),
+            updated_at=datetime(2026, 12, 22, 10, 0, tzinfo=timezone.utc),
+        )
+        db.add_all([
+            matching,
+            Feedback(
+                content="Lịch học nên được thông báo sớm hơn.",
+                topic="Lịch học",
+                topic_source="manual",
+                created_at=datetime(2026, 12, 21, 9, 0, tzinfo=timezone.utc),
+                updated_at=datetime(2026, 12, 21, 9, 0, tzinfo=timezone.utc),
+            ),
+        ])
+        db.commit()
+
+    response = client.get("/api/v1/feedbacks/by-topic", params={"topic": "  Mentor  "})
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 1
+    assert len(payload["items"]) == 1
+    item = payload["items"][0]
+    assert item["content"] == "Mong có thêm buổi trao đổi định kỳ với mentor."
+    assert item["topic"] == "Mentor"
+    assert item["created_at"] == "2026-12-22T09:30:00"
+    assert item["updated_at"] == "2026-12-22T10:00:00"
+
+
+def test_list_feedbacks_by_topic_with_no_matches_returns_empty_items_and_zero_count(isolated_client) -> None:
+    client, SessionLocal = isolated_client
+    with SessionLocal() as db:
+        seed_sample_data(db)
+
+    response = client.get("/api/v1/feedbacks/by-topic", params={"topic": "Chủ đề chưa có"})
+
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "count": 0}
+
+
+@pytest.mark.parametrize("topic", ["", "   "])
+def test_list_feedbacks_by_topic_rejects_blank_topic(topic: str, isolated_client) -> None:
+    client, _ = isolated_client
+
+    response = client.get("/api/v1/feedbacks/by-topic", params={"topic": topic})
+
+    assert response.status_code == 422
+
+
+def test_list_feedbacks_by_topic_rejects_topic_over_max_length(isolated_client) -> None:
+    client, _ = isolated_client
+
+    response = client.get("/api/v1/feedbacks/by-topic", params={"topic": "x" * 256})
+
+    assert response.status_code == 422
+
+
 def test_list_feedbacks_compat_route_returns_newest_first(isolated_client) -> None:
     client, SessionLocal = isolated_client
 
