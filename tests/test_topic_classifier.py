@@ -48,3 +48,12 @@ def test_keyword_topics_match_seed_topics() -> None:
     keyword_topics = json.loads(KEYWORDS_FILE.read_text(encoding="utf-8"))
 
     assert {*keyword_topics, DEFAULT_TOPIC} == set(SAMPLE_TOPICS)
+
+
+def test_classify_prefers_longer_keyword() -> None:
+    assert classify("Phòng họp cách âm kém") == "Cơ sở vật chất"
+
+
+def test_classify_text_without_accents() -> None:
+    assert classify("phong hoc hoi toi") == "Cơ sở vật chất"
+    assert classify("moi thu deu phu hop") == "Khác"
