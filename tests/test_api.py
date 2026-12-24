@@ -172,7 +172,22 @@ def test_create_feedback_rejects_content_shorter_than_10_characters() -> None:
     )
     assert response.status_code == 422
 
+def test_create_feedback_rejects_trimmed_content_shorter_than_10_characters() -> None:
+    response = client.post(
+        "/api/v1/feedbacks",
+        json={"content": "         a"},
+    )
 
+    assert response.status_code == 422
+
+def test_create_feedback_rejects_trimmed_content_over_1000_characters() -> None:
+    response = client.post(
+        "/api/v1/feedbacks",
+        json={"content": " " + ("x" * 1001) + " "},
+    )
+
+    assert response.status_code == 422
+    
 def test_create_feedback_accepts_content_up_to_1000_characters() -> None:
     content = "x" * 1000
     response = client.post(
