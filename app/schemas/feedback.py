@@ -13,12 +13,17 @@ class FeedbackCreate(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    @field_validator("content")
+    @field_validator("content", mode="before")
     @classmethod
-    def content_must_not_be_blank(cls, value: str) -> str:
+    def normalize_content(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+
         value = value.strip()
+
         if not value:
             raise ValueError("content must contain at least one non-whitespace character")
+
         return value
 
 
