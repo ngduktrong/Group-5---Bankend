@@ -86,7 +86,9 @@ def test_list_feedbacks_returns_newest_first_with_id_tie_breaker(isolated_client
             created_at=datetime(2026, 12, 22, 8, 30, tzinfo=timezone.utc),
             updated_at=datetime(2026, 12, 22, 8, 30, tzinfo=timezone.utc),
         )
-        db.add_all([oldest, same_time_first, same_time_second, newest])
+        # Deliberately insert rows out of timestamp order so an ID-only sort
+        # cannot accidentally pass this newest-first assertion.
+        db.add_all([newest, oldest, same_time_first, same_time_second])
         db.commit()
         expected_ids = [newest.id, same_time_second.id, same_time_first.id, oldest.id]
 
@@ -95,6 +97,23 @@ def test_list_feedbacks_returns_newest_first_with_id_tie_breaker(isolated_client
     assert response.status_code == 200
     items = response.json()
     assert [item["id"] for item in items] == expected_ids
+
+    expected_feedbacks = [newest, same_time_second, same_time_first, oldest]
+    assert [item["content"] for item in items] == [item.content for item in expected_feedbacks]
+    for response_item, expected in zip(items, expected_feedbacks):
+        actual_created_at = datetime.fromisoformat(response_item["created_at"])
+        if actual_created_at.tzinfo is None:
+            actual_created_at = actual_created_at.replace(tzinfo=timezone.utc)
+        else:
+            actual_created_at = actual_created_at.astimezone(timezone.utc)
+        expected_created_at = expected.created_at
+        if expected_created_at.tzinfo is None:
+            expected_created_at = expected_created_at.replace(tzinfo=timezone.utc)
+        else:
+            expected_created_at = expected_created_at.astimezone(timezone.utc)
+        assert actual_created_at == expected_created_at
+        assert response_item["topic"] == expected.topic
+        assert response_item["topic_source"] == expected.topic_source
 
     # Check fields and ensure no sender identity fields are exposed.
     forbidden_keys = {"name", "email", "user_id", "sender", "author"}
