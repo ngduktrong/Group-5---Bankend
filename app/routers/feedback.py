@@ -31,5 +31,5 @@ def get_feedbacks(
 def submit_feedback(
     data: FeedbackCreate,
     db: Session = Depends(get_db),
-):
+) -> FeedbackResponse:
     return create_feedback(db, data)
