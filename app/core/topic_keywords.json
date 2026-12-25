@@ -1,0 +1,32 @@
+{
+  "Dự án": [
+    "quy trình", "task", "deadline", "tiến độ", "giao việc",
+    "phân công", "jira", "sprint", "họp", "daily",
+    "báo cáo", "khối lượng", "quá tải", "rõ ràng", "yêu cầu",
+    "dự án", "đề tài", "hạn nộp", "sản phẩm", "chức năng",
+    "công nghệ", "code", "demo", "biểu mẫu", "khách hàng"
+  ],
+  "Mentor": [
+    "mentor", "hướng dẫn", "hỗ trợ", "phản hồi",
+    "giải thích", "giải đáp", "hỏi đáp", "trả lời", "nhận xét",
+    "đào tạo", "giáo trình", "kiến thức", "bài giảng",
+    "bài tập", "thực hành", "workshop", "onboarding",
+    "lộ trình", "kỹ năng", "chuyên môn", "review code", "đánh giá",
+    "buổi 1-1"
+  ],
+  "Lịch học": [
+    "lịch học", "buổi học", "ca học", "giờ học", "ca sáng", "ca chiều",
+    "lịch nghỉ", "đổi lịch", "lịch đổi", "trùng lịch", "nghỉ giữa",
+    "học bù", "thời khoá biểu", "thời khóa biểu",
+    "chấm công", "nghỉ phép", "giờ làm", "lịch làm việc",
+    "lịch", "ca làm"
+  ],
+  "Cơ sở vật chất": [
+    "cơ sở vật chất", "máy tính", "laptop", "màn hình", "bàn ghế", "wifi",
+    "mạng", "internet", "điều hoà", "văn phòng", "chỗ ngồi",
+    "tài khoản", "phần mềm", "công cụ", "tool", "phòng họp",
+    "điều hòa", "phòng học", "phòng lab", "thiết bị", "máy chiếu",
+    "ổ cắm", "ổ điện", "nhà vệ sinh", "thang máy",
+    "phòng", "ghế", "bàn phím", "chuột", "bảng trắng", "cây nước", "chỗ để xe"
+  ]
+}
