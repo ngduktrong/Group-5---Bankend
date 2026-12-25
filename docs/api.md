@@ -6,6 +6,9 @@ Interactive documentation is available at `/docs` when the application is runnin
 
 - `GET /health`
 - `GET /api/v1/feedbacks`
+- `GET /api/v1/feedbacks/management`
+- `GET /api/v1/feedbacks/owner/by-topic?topic=Cơ sở vật chất`
+- `POST /api/v1/feedbacks/intern`
 - `GET /api/v1/feedbacks/by-topic?topic=UI`
 - `POST /api/v1/feedbacks`
 - `GET /api/v1/topics`
@@ -20,8 +23,22 @@ Interactive documentation is available at `/docs` when the application is runnin
 - `topic` (string or `null`, optional): maximum 255 characters. Omit it or send
   `null` when the user does not select a topic. Blank topic becomes `null`.
 - `topic_source` (`manual` or `null`, optional): omit it for normal form input;
-  when a topic is supplied the server defaults it to `manual`. With no topic it
-  is stored as `null`.
+  when a topic is supplied the server defaults it to `manual`. With no topic,
+  the server calls `classify(content)` and stores the result with
+  `topic_source: "classified"`.
+
+The intern-facing form should use `POST /api/v1/feedbacks/intern` and send
+only `{"content": "..."}`. The topic is assigned and saved by the backend;
+clients cannot send a manual topic through this route.
+
+For role-specific screens:
+
+- Intern: `POST /api/v1/feedbacks/intern`
+- Management: `GET /api/v1/feedbacks/management`
+- Owner: `GET /api/v1/feedbacks/owner/by-topic?topic=<topic>`
+
+The existing `POST /api/v1/feedbacks`, `GET /api/v1/feedbacks`, and
+`GET /api/v1/feedbacks/by-topic` remain available for compatibility.
 
 Unknown request fields are rejected with HTTP 422. Clients should send only
 the fields above.

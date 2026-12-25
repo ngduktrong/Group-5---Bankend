@@ -32,22 +32,4 @@ def submit_feedback(
     data: FeedbackCreate,
     db: Session = Depends(get_db),
 ):
-    try:
-        feedback = Feedback(
-            content=data.content,
-            topic=None,
-            topic_source=None
-        )
-
-        db.add(feedback)
-        db.commit()
-        db.refresh(feedback)
-
-        return feedback
-
-    except Exception:
-        db.rollback()
-        raise HTTPException(
-            status_code=500,
-            detail="Không thể lưu góp ý. Vui lòng thử lại."
-        ) 
+    return create_feedback(db, data)

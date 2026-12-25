@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.models.feedback import Feedback
 from app.repositories.feedback_repository import FeedbackRepository
 from app.schemas.feedback import FeedbackCreate
+from app.services.topic_classifier import classify
 
 
 def create_feedback(
@@ -12,7 +13,8 @@ def create_feedback(
     topic = data.topic
     topic_source = data.topic_source
     if topic is None:
-        topic_source = None
+        topic = classify(data.content)
+        topic_source = "classified"
     elif topic_source is None:
         topic_source = "manual"
 

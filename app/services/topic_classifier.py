@@ -12,16 +12,16 @@ def classify(text: str) -> str:
     """Classify feedback text based on the topic keyword file."""
 
     if not isinstance(text, str):
-        return "khác"
+        return "Khác"
 
     normalized_text = text.strip().casefold()
     if not normalized_text:
-        return "khác"
+        return "Khác"
 
     with KEYWORDS_FILE.open("r", encoding="utf-8") as file:
         topic_keywords: dict[str, list[str]] = json.load(file)
 
-    best_topic = "khác"
+    best_topic = "Khác"
     best_match_count = 0
 
     for topic, keywords in topic_keywords.items():
