@@ -27,6 +27,20 @@ class FeedbackCreate(BaseModel):
         return value
 
 
+class InternFeedbackCreate(BaseModel):
+    content: str = Field(min_length=10, max_length=1000, description="Intern feedback text.")
+
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("content")
+    @classmethod
+    def content_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("content must contain at least one non-whitespace character")
+        return value
+
+
 class FeedbackResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

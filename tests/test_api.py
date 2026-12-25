@@ -156,6 +156,36 @@ def test_filter_feedbacks_by_topic_rejects_blank_topic() -> None:
     assert response.status_code == 422
 
 
+def test_role_endpoints_split_intern_management_and_owner_views() -> None:
+    created = client.post(
+        "/api/v1/feedbacks/intern",
+        json={"content": "Máy tính và wifi trong phòng thực tập bị sự cố"},
+    )
+    assert created.status_code == 201
+    assert created.json()["topic"] == "Cơ sở vật chất"
+    assert created.json()["topic_source"] == "classified"
+
+    management = client.get("/api/v1/feedbacks/management")
+    assert management.status_code == 200
+    assert created.json()["id"] in {item["id"] for item in management.json()}
+
+    owner = client.get(
+        "/api/v1/feedbacks/owner/by-topic",
+        params={"topic": "Cơ sở vật chất"},
+    )
+    assert owner.status_code == 200
+    assert owner.json()["count"] == 1
+    assert owner.json()["items"][0]["id"] == created.json()["id"]
+
+
+def test_intern_endpoint_does_not_accept_manual_topic() -> None:
+    response = client.post(
+        "/api/v1/feedbacks/intern",
+        json={"content": "Góp ý thực tập sinh", "topic": "Dự án"},
+    )
+    assert response.status_code == 422
+
+
 def test_create_feedback_rejects_blank_content() -> None:
     response = client.post(
         "/api/v1/feedbacks",
